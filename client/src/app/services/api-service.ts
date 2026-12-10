@@ -1,12 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Recipe, RecipeInput } from '../models/recipe';
-import { map } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ApiService {
+
   private http = inject(HttpClient);
   private apiURL: string = 'http://127.0.0.1:8000/api/recipes/';
 
@@ -15,9 +15,7 @@ export class ApiService {
   }
 
   getAllRecipes() {
-    return this.http
-      .get<{ results: Recipe[] } | Recipe[]>(this.apiURL)
-      .pipe(map((res) => (Array.isArray(res) ? res : res.results)));
+    return this.http.get<Recipe[]>(this.apiURL);
   }
 
   getRecipeByName(name: string) {

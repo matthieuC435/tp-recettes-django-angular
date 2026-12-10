@@ -17,11 +17,11 @@
       />
       <button type="submit" aria-label="Rechercher">🔍</button>
     </form>
-    @if (!authService.isAuthenticated()) {
-      <button class="btn" aria-label="Se connecter" (click)="authService.login()">Connexion</button>
+    @if (!this.authService.isAuthenticated()) {
+      <button class="btn" aria-label="Se connecter" [routerLink]="['/login']">Connexion</button>
     } @else {
-      <a class="back" [routerLink]="['/ajout']">Ajouter une nouvelle recette</a>
-      <button class="btn" aria-label="Se déconnecter" (click)="authService.logout()">Déconnexion</button>
+      <a class="back" href="/ajout">Ajouter une nouvelle recette</a>
+      <button class="btn" aria-label="Se déconnecter" [routerLink]="['/login']">Déconnexion</button>
     }
   </div>
 
@@ -40,7 +40,7 @@
 
       <div class="featured">
         @for (recipe of featured(); track recipe.id; let i = $index) {
-          <article class="feature" [class.feature--first]="i === 0">
+          <article class="feature" [class.feature--first]="i === 0" [routerLink]="['details/' + recipe.recipe_title]">
             <div class="feature__visual" aria-hidden="true">
               <span class="feature__emoji">{{ emoji(recipe) }}</span>
               <span class="medal">N° {{ i + 1 }}</span>
@@ -82,7 +82,7 @@
     } @else {
       <div class="grid">
         @for (recipe of others(); track recipe.id) {
-          <article class="card">
+          <article class="card" [routerLink]="['details/' + recipe.recipe_title]">
             <div class="card__visual" aria-hidden="true">{{ emoji(recipe) }}</div>
             <div class="card__body">
               <p class="tag">{{ recipe.category }}</p>

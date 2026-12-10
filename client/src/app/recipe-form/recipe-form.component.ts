@@ -10,6 +10,7 @@ import { RecipesService } from '../services/recipes-service';
   styleUrl: './recipe-form.component.css',
 })
 export class RecipeFormComponent {
+
   private recipesService: RecipesService = inject(RecipesService);
   private router: Router = inject(Router);
   readonly name = input<string>();
@@ -20,13 +21,14 @@ export class RecipeFormComponent {
   });
 
   readonly recipe = computed<Recipe | null>(() => {
-    if (this.loaded.hasValue()) return this.loaded.value();
+    if (this.loaded.hasValue())
+      return this.loaded.value();
     return null;
   });
 
-  readonly loading = signal(false);
   readonly saving = signal(false);
   readonly errors = signal<string[]>([]);
+  readonly loading = this.loaded.isLoading;
 
   onSubmit(event: Event) {
     if (this.saving()) return;

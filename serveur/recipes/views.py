@@ -1,14 +1,13 @@
 from django.db.models import F
-from oauth2_provider.contrib.rest_framework import TokenHasScope
-from rest_framework import status, viewsets
-from rest_framework.decorators import api_view, throttle_classes
+from rest_framework import viewsets
 from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import SAFE_METHODS
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
+from oauth2_provider.contrib.rest_framework import TokenHasScope
 
 from .models import Recipe
-from .serializers import LoginSerializer, RecipeSerializer
+from .serializers import RecipeSerializer
+
 
 class PublicReadTokenWrite(TokenHasScope):
 
@@ -16,6 +15,7 @@ class PublicReadTokenWrite(TokenHasScope):
         if request.method in SAFE_METHODS:
             return True
         return super().has_permission(request, view)
+
 
 class RecipeViewSet(viewsets.ModelViewSet):
     queryset = Recipe.objects.all()
@@ -29,6 +29,10 @@ class RecipeViewSet(viewsets.ModelViewSet):
         return recipe
 
     def _list(self, queryset):
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
         return Response(self.get_serializer(queryset, many=True).data)
 
     def by_author(self, request, author):
@@ -38,7 +42,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
         return self._list(self.get_queryset().filter(category__iexact=category))
 
     def sort_by_rating(self, request):
-        return self._list(self.get_queryset().order_by('rating'))
+        return self._list(self.get_queryset().order_by('-rating'))
 
     def sort_by_prep_time(self, request):
         return self._list(self.get_queryset().order_by('prep_time'))
@@ -50,16 +54,17 @@ class RecipeViewSet(viewsets.ModelViewSet):
         return Response(self.get_serializer(recipe).data)
 
 
-
-@api_view(['POST'])
-def login_view(request):
-    
+"""
+class LoginView(APIView):
+    permission_classes = [AllowAny]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'login'
 
-    serializer = LoginSerializer(data=request.data)
-    serializer.is_valid(raise_exception=True)
-    data = serializer.validated_data
-    if data['username'] == 'admin' and data['password'] == 'password':
-        return Response({'SUCCESS': True})
-    return Response({'SUCCESS': False}, status=status.HTTP_401_UNAUTHORIZED)
+    def post(self, request):
+        serializer = LoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        if data['username'] == 'admin' and data['password'] == 'password':
+            return Response({'SUCCESS': True})
+        return Response({'SUCCESS': False}, status=status.HTTP_401_UNAUTHORIZED)
+"""

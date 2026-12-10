@@ -1,0 +1,58 @@
+name: Security & Unit Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  client-angular:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit vulnerabilities
+        run: npm audit
+
+      - name: Run tests
+        run: npm test -- --watch=false
+
+  serveur-django:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: serveur
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pip-audit
+
+      - name: Audit vulnerabilities
+        run: pip-audit -r requirements.txt
+
+      - name: Run tests
+        env:
+          CI: 'true'
+        run: python manage.py test

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import RecipeViewSet, login_view
+from .views import RecipeViewSet
 
 
 urlpatterns = [
@@ -11,5 +11,4 @@ urlpatterns = [
     path('recipes/sort/rating/', RecipeViewSet.as_view({'get': 'sort_by_rating'}), name='recipe-sort-by-rating'),
     path('recipes/sort/prep_time/', RecipeViewSet.as_view({'get': 'sort_by_prep_time'}), name='recipe-sort-by-prep_time'),
     path('recipes/vote/<path:name>/', RecipeViewSet.as_view({'post': 'vote'}), name='vote'),
-    path('login/', login_view, name='login'),
 ]

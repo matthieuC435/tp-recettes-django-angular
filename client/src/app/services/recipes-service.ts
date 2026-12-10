@@ -17,10 +17,9 @@ export class RecipesService {
 
   initListRecipes() {
     this.apiService.getAllRecipes().subscribe({
-      next: (result: Recipe[]) => {
-        for (let i = 0; i < 20; i++) {
-          this.listRecipes.update(values => [...values, result[i]]);
-        }
+      next: (result: any) => {
+        for (let recipe of result.results)
+          this.listRecipes.update(values => [...values, recipe]);
       },
       error: (err) => {
         console.log(err);

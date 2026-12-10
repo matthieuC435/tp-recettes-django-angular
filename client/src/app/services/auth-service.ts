@@ -1,10 +1,10 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 import { OAuthService } from 'angular-oauth2-oidc';
-import { authConfig } from '../app.config';
-@Injectable({
-  providedIn: 'root',
-})
+import { authConfig } from '../config/auth-config';
+
+@Service()
 export class AuthService {
+
   private readonly oauthService = inject(OAuthService);
 
   readonly isAuthenticated = signal<boolean>(false);
@@ -16,7 +16,6 @@ export class AuthService {
   }
 
   async initAuth(): Promise<void> {
-    this.errorMessage.set(null);
     this.oauthService.configure(authConfig);
 
     try {
@@ -24,24 +23,25 @@ export class AuthService {
       this.refreshState();
     } catch (err) {
       console.error('Erreur OAuth2 callback :', err);
-      this.errorMessage.set('Échec de la finalisation de la connexion OAuth2.');
+      this.errorMessage.set('Echec de la connexion OAuth2.');
       this.refreshState();
-    }
+    }    
   }
 
-  login(): void {
+  login() {
+    this.errorMessage.set(null);
     this.oauthService.initCodeFlow();
+    console.log(this.isAuthenticated());
   }
 
-  logout(): void {
-    this.oauthService.logOut();
+  logout() {
+    this.oauthService.logOut(true);
     this.refreshState();
   }
 
-  private refreshState(): void {
+  refreshState() {
     const valid = this.oauthService.hasValidAccessToken();
     this.isAuthenticated.set(valid);
-    this.accessToken.set(valid ? this.oauthService.getAccessToken() : null);
+    this.accessToken.set(valid ? this.oauthService.getAccessToken(): null);
   }
 }
-

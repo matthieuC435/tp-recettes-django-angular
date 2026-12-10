@@ -17,14 +17,14 @@
       Connectez-vous pour publier, modifier vos recettes et voter pour vos préférées.
     </p>
 
-    @if (message()) {
-      <p class="message" role="alert">{{ message() }}</p>
-    }
-
-    @if (!authService.isAuthenticated()) {
-        <button class="button button--full" type="button" (click)="login()">Connexion</button>
+    @if (!this.isAuthenticated()) {
+        <form (ngSubmit)="login()">
+            <button class="button button--full" type="submit">Connexion</button>
+        </form>
     } @else {
-        <button class="button button--full" type="button" (click)="logout()">Se déconnecter</button>
+        <form (ngSubmit)="logout()">
+            <button class="button button--full" type="submit">Se déconnecter</button>
+        </form>
     }
   </section>
 </main>

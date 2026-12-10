@@ -11,11 +11,35 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 '''
 
 from pathlib import Path
+import os
+import hvac
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-gd$2t(p(!n!!-(mry3uvh$4@6v583f^6g$ci+=+g5g2behc(49'
-DEBUG = True
+
+if os.environ.get('CI') == 'true':
+    SECRET_KEY = 'django-insecure-ci-test-key'
+    DEBUG = False
+else:
+    VAULT_URL = os.environ.get('VAULT_URL', 'http://127.0.0.1:8200')
+    VAULT_TOKEN = os.environ.get('VAULT_TOKEN', 'mon-token-dev')
+
+    try:
+        vault_client = hvac.Client(url=VAULT_URL, token=VAULT_TOKEN)
+        if not vault_client.is_authenticated():
+            raise RuntimeError("Échec d'authentification auprès de Vault.")
+
+        vault_response = vault_client.secrets.kv.v2.read_secret_version(
+            path='recettes-api',
+            raise_on_deleted_version=True,
+        )
+        VAULT_SECRETS = vault_response['data']['data']
+    except Exception as exc:
+        raise RuntimeError(f"Impossible de démarrer : secrets Vault non chargés ({exc})") from exc
+
+    SECRET_KEY = VAULT_SECRETS['SECRET_KEY']
+    DEBUG = VAULT_SECRETS.get('DEBUG', 'False').lower() == 'true'
+
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
 INSTALLED_APPS = [
@@ -29,7 +53,6 @@ INSTALLED_APPS = [
     'rest_framework',
     'oauth2_provider',
     'recipes',
-
 ]
 
 MIDDLEWARE = [
@@ -89,7 +112,17 @@ TIME_ZONE = 'Europe/Paris'
 USE_TZ = True
 STATIC_URL = 'static/'
 
-CORS_ALLOWED_ORIGINS = ['http://localhost:4200', 'http://127.0.0.1:4200']
+LOGIN_URL = '/admin/login/'
+
+CORS_ALLOWED_ORIGINS = [
+    'http://localhost:4200',
+    'http://127.0.0.1:4200'
+]
+
+CORS_ALLOW_HEADERS = [
+    'authorization',
+    'content-type',
+]
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
@@ -109,7 +142,6 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'anon': '60/min',
         'user': '180/min',
-        'login': '5/min'
     }
 }
 
@@ -121,5 +153,3 @@ OAUTH2_PROVIDER = {
     'ACCESS_TOKEN_EXPIRE_SECONDS': 3600,
     'PKCE_REQUIRED': True,
 }
-
-LOGIN_URL = '/admin/login/'
