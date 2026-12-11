@@ -8,7 +8,10 @@ import { Recipe, RecipeInput } from '../models/recipe';
 export class ApiService {
 
   private http = inject(HttpClient);
-  private apiURL: string = 'http://127.0.0.1:8000/api/recipes/';
+  private baseUrl = window.location.hostname === 'localhost'
+    ? 'http://127.0.0.1:8000'
+    : 'https://recettes-api-xa8m.onrender.com';
+  private apiURL: string = `${this.baseUrl}/api/recipes/`;
 
   private encodeName(name: string): string {
     return `${this.apiURL}name/${encodeURIComponent(name)}/`;
