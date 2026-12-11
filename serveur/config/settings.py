@@ -20,6 +20,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 if os.environ.get('CI') == 'true':
     SECRET_KEY = 'django-insecure-ci-test-key'
     DEBUG = False
+elif os.environ.get('SECRET_KEY'):
+    SECRET_KEY = os.environ['SECRET_KEY']
+    DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
 else:
     VAULT_URL = os.environ.get('VAULT_URL', 'http://127.0.0.1:8200')
     VAULT_TOKEN = os.environ.get('VAULT_TOKEN', 'mon-token-dev')
@@ -40,7 +43,7 @@ else:
     SECRET_KEY = VAULT_SECRETS['SECRET_KEY']
     DEBUG = VAULT_SECRETS.get('DEBUG', 'False').lower() == 'true'
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.onrender.com']
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -59,6 +62,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'corsheaders.middleware.CorsMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -111,12 +115,13 @@ LANGUAGE_CODE = 'fr-fr'
 TIME_ZONE = 'Europe/Paris'
 USE_TZ = True
 STATIC_URL = 'static/'
-
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 LOGIN_URL = '/admin/login/'
 
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:4200',
-    'http://127.0.0.1:4200'
+    'http://127.0.0.1:4200',
+    'https://VOTRE-CLIENT-ANGULAR.onrender.com',
 ]
 
 CORS_ALLOW_HEADERS = [
